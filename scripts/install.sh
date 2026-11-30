@@ -10,12 +10,18 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-LABEL=local.touchbar-addon
-APP="$HOME/Applications/TouchbarAddon.app"
+LABEL=local.tokennotch
+APP="$HOME/Applications/tokenNotch.app"
 AGENT="$HOME/Library/LaunchAgents/$LABEL.plist"
+DATA="$HOME/.tokennotch"
 DOMAIN="gui/$(id -u)"
 SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
-PREVIOUS="$HOME/.touchbar-addon/statusline-previa.json"
+PREVIOUS="$DATA/statusline-previa.json"
+# La app se llamaba TouchbarAddon: se reemplaza al instalar y se quita al desinstalar.
+OLD_LABEL=local.touchbar-addon
+OLD_APP="$HOME/Applications/TouchbarAddon.app"
+OLD_AGENT="$HOME/Library/LaunchAgents/$OLD_LABEL.plist"
+OLD_DATA="$HOME/.touchbar-addon"
 claude_settings() { python3 -I "$PWD/scripts/claude-settings.py" "$@"; }
 
 ACTION=install
@@ -51,26 +57,41 @@ wants() {
     [[ "$answer" == [sS]* ]]
 }
 
+# stop_app <etiqueta de launchd> <nombre de la app>
 stop_app() {
-    if launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null; then
+    if launchctl bootout "$DOMAIN/$1" 2>/dev/null; then
         # bootout es asíncrono: esperar a que launchd suelte el servicio.
         for _ in $(seq 1 50); do
-            launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1 || break
+            launchctl print "$DOMAIN/$1" >/dev/null 2>&1 || break
             /bin/sleep 0.1
         done
     fi
     # Una copia abierta a mano impediría arrancar la nueva. El `$` deja fuera
     # a `hook` y `statusline`, que pueden estar corriendo para Claude Code.
-    pkill -f "TouchbarAddon.app/Contents/MacOS/TouchbarAddon$" || true
+    pkill -f "$2.app/Contents/MacOS/$2$" || true
+}
+
+# Quita la app con el nombre anterior y pasa sus datos (configuración y tu línea
+# de estado previa) a la carpeta nueva, sin pisar lo que ya haya en ella.
+replace_old_app() {
+    if [ -e "$OLD_APP" ] || [ -e "$OLD_AGENT" ]; then
+        stop_app "$OLD_LABEL" TouchbarAddon
+        rm -rf "$OLD_APP"
+        rm -f "$OLD_AGENT"
+    fi
+    if [ -d "$OLD_DATA" ] && [ ! -e "$DATA" ]; then
+        mv "$OLD_DATA" "$DATA"
+    fi
 }
 
 if [ "$ACTION" = uninstall ]; then
-    stop_app
+    stop_app "$LABEL" tokenNotch
+    replace_old_app
     claude_settings hooks-remove "$SETTINGS" || echo "revisa los hooks en $SETTINGS"
     claude_settings statusline-remove "$SETTINGS" "$PREVIOUS" || echo "revisa la statusLine en $SETTINGS"
     rm -rf "$APP"
     rm -f "$AGENT"
-    echo "desinstalada. Los datos de la app siguen en ~/.touchbar-addon por si quieres borrarlos."
+    echo "desinstalada. Los datos de la app siguen en ~/.tokennotch por si quieres borrarlos."
     exit 0
 fi
 
@@ -86,11 +107,12 @@ if ! xcrun --find swiftc >/dev/null 2>&1; then
 fi
 
 scripts/bundle.sh
-stop_app
-mkdir -p "$HOME/Applications" "$HOME/Library/LaunchAgents" "$HOME/.touchbar-addon"
-chmod 700 "$HOME/.touchbar-addon"
+stop_app "$LABEL" tokenNotch
+replace_old_app
+mkdir -p "$HOME/Applications" "$HOME/Library/LaunchAgents" "$DATA"
+chmod 700 "$DATA"
 rm -rf "$APP"
-cp -R build/TouchbarAddon.app "$APP"
+cp -R build/tokenNotch.app "$APP"
 
 # `KeepAlive` solo ante fallos: así el botón "Salir" deja la app cerrada.
 cat > "$AGENT" <<PLIST
@@ -99,12 +121,12 @@ cat > "$AGENT" <<PLIST
 <plist version="1.0">
 <dict>
     <key>Label</key><string>$LABEL</string>
-    <key>ProgramArguments</key><array><string>$APP/Contents/MacOS/TouchbarAddon</string></array>
+    <key>ProgramArguments</key><array><string>$APP/Contents/MacOS/tokenNotch</string></array>
     <key>RunAtLoad</key><true/>
     <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
     <key>LimitLoadToSessionType</key><string>Aqua</string>
     <key>ProcessType</key><string>Interactive</string>
-    <key>StandardErrorPath</key><string>$HOME/.touchbar-addon/app.log</string>
+    <key>StandardErrorPath</key><string>$HOME/.tokennotch/app.log</string>
 </dict>
 </plist>
 PLIST
@@ -115,6 +137,8 @@ echo "instalada en $APP"
 # Los hooks son la fuente de las sesiones y de lo que hace Claude.
 case "$(claude_settings hooks-state "$SETTINGS" || echo error)" in
     completos) claude_settings hooks-add "$SETTINGS" ;;
+    # Ya se aceptaron con el nombre anterior: se actualizan sin volver a preguntar.
+    anteriores) claude_settings hooks-add "$SETTINGS" || echo "no pude actualizar los hooks." ;;
     faltan)
         if wants "$HOOKS" "¿Agrego los hooks a $SETTINGS (con respaldo)? Sin ellos no se ven las sesiones."; then
             claude_settings hooks-add "$SETTINGS" || echo "no pude agregar los hooks."

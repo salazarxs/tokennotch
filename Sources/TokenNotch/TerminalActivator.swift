@@ -15,13 +15,13 @@ enum TerminalActivator {
         guard let url = workspace.urlForApplication(withBundleIdentifier: application)
                 ?? byName.map({ URL(fileURLWithPath: $0) })
         else {
-            NSLog("TouchbarAddon: no encuentro la app \(application)")
+            NSLog("tokenNotch: no encuentro la app \(application)")
             return
         }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
         workspace.openApplication(at: url, configuration: configuration) { _, error in
-            if let error { NSLog("TouchbarAddon: no se pudo activar \(application): \(error)") }
+            if let error { NSLog("tokenNotch: no se pudo activar \(application): \(error)") }
         }
     }
 }

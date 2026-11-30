@@ -1,5 +1,5 @@
 import AppKit
-import TouchbarAddonCore
+import TokenNotchCore
 
 /// El ítem de la barra de menú y su panel.
 final class MenuBarController: NSObject, NSPopoverDelegate {

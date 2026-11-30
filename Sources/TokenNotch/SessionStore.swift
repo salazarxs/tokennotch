@@ -1,5 +1,5 @@
 import AppKit
-import TouchbarAddonCore
+import TokenNotchCore
 
 /// Mantiene al día las sesiones visibles, su uso, los límites y la configuración.
 final class SessionStore {
@@ -36,7 +36,7 @@ final class SessionStore {
         do {
             try files.removeFinished()
         } catch {
-            NSLog("TouchbarAddon: no se pudieron limpiar las sesiones: \(error)")
+            NSLog("tokenNotch: no se pudieron limpiar las sesiones: \(error)")
         }
         refresh()
     }

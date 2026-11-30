@@ -1,8 +1,8 @@
-"""Pone o quita en un settings.json de Claude Code lo que TouchbarAddon necesita.
+"""Pone o quita en un settings.json de Claude Code lo que tokenNotch necesita.
 
 uso: claude-settings.py <acción> <settings.json> [<línea-previa.json>]
 
-  hooks-state        completos | faltan
+  hooks-state        completos | faltan | anteriores (hay alguno con el nombre viejo)
   hooks-add          agrega los hooks que falten y actualiza los propios
   hooks-remove       quita solo los propios
   statusline-state   ninguna | nuestra | ajena
@@ -22,7 +22,9 @@ import sys
 import tempfile
 import time
 
-APP = "TouchbarAddon.app/Contents/MacOS/TouchbarAddon"
+APP = "tokenNotch.app/Contents/MacOS/tokenNotch"
+# El nombre anterior: sus entradas siguen siendo propias, para reemplazarlas o quitarlas.
+OLD_APP = "TouchbarAddon.app/Contents/MacOS/TouchbarAddon"
 # Evento -> matcher (solo los de herramientas lo llevan).
 EVENTS = {
     "SessionStart": None, "UserPromptSubmit": None, "PreToolUse": "*",
@@ -36,8 +38,12 @@ def command(subcommand):
     return f'B="$HOME/Applications/{APP}"; [ -x "$B" ] && "$B" {subcommand}; exit 0'
 
 
+def mentions(entry, app):
+    return isinstance(entry, dict) and app in str(entry.get("command"))
+
+
 def is_ours(entry):
-    return isinstance(entry, dict) and APP in str(entry.get("command"))
+    return mentions(entry, APP) or mentions(entry, OLD_APP)
 
 
 def load(path):
@@ -113,6 +119,14 @@ def hooks_with_ours(data):
             result.append({**group, "hooks": [dict(wanted)]})
         hooks[event] = result
     return hooks
+
+
+def has_old_hooks(data):
+    hooks = data.get("hooks", {})
+    return isinstance(hooks, dict) and any(
+        mentions(entry, OLD_APP)
+        for groups in hooks.values() if valid_groups(groups)
+        for group in groups for entry in group.get("hooks", []))
 
 
 def hooks_without_ours(data):
@@ -208,7 +222,10 @@ def main(arguments):
         elif action in chained:
             return statusline(action, path, data, arguments[2])
         elif action == "hooks-state":
-            print("completos" if hooks_with_ours(data) == data.get("hooks") else "faltan")
+            if has_old_hooks(data):
+                print("anteriores")
+            else:
+                print("completos" if hooks_with_ours(data) == data.get("hooks") else "faltan")
         elif action == "hooks-add":
             hooks = hooks_with_ours(data)
             if hooks != data.get("hooks"):

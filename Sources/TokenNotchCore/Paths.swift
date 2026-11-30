@@ -7,12 +7,12 @@ public struct Paths {
         self.root = root
     }
 
-    /// `TOUCHBAR_ADDON_HOME` cambia la carpeta (se usa en las pruebas).
+    /// `TOKENNOTCH_HOME` cambia la carpeta (se usa en las pruebas).
     public init(variables: [String: String], home: URL) {
-        if let custom = variables["TOUCHBAR_ADDON_HOME"], !custom.isEmpty {
+        if let custom = variables["TOKENNOTCH_HOME"], !custom.isEmpty {
             self.root = URL(fileURLWithPath: custom, isDirectory: true)
         } else {
-            self.root = home.appendingPathComponent(".touchbar-addon", isDirectory: true)
+            self.root = home.appendingPathComponent(".tokennotch", isDirectory: true)
         }
     }
 

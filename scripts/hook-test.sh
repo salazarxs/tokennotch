@@ -1,14 +1,14 @@
 #!/bin/bash
-# Prueba de integración de `TouchbarAddon hook` y `statusline` con payloads de ejemplo.
+# Prueba de integración de `tokenNotch hook` y `statusline` con payloads de ejemplo.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-BIN="$PWD/build/TouchbarAddon"
+BIN="$PWD/build/tokenNotch"
 [ -x "$BIN" ] || { echo "falta $BIN: ejecuta scripts/build.sh app" >&2; exit 1; }
 
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/tbaddon-hook.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/tokennotch-hook.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
-export TOUCHBAR_ADDON_HOME="$WORK/home"
-FILE="$TOUCHBAR_ADDON_HOME/sessions/s1.json"
+export TOKENNOTCH_HOME="$WORK/home"
+FILE="$TOKENNOTCH_HOME/sessions/s1.json"
 failures=0
 
 fail() { echo "FAIL  $1"; failures=$((failures + 1)); }
@@ -64,7 +64,7 @@ hook "SessionEnd" "$(payload SessionEnd ',"reason":"other"')"
 hook "stdin vacío" ""
 hook "stdin corrupto" "{no es json"
 touch "$WORK/archivo"
-TOUCHBAR_ADDON_HOME="$WORK/archivo" hook "carpeta imposible" "$(payload Stop)"
+TOKENNOTCH_HOME="$WORK/archivo" hook "carpeta imposible" "$(payload Stop)"
 
 # 40 hooks a la vez sobre la misma sesión: el archivo sigue siendo válido.
 hook "previo" "$(payload UserPromptSubmit)"
@@ -76,8 +76,8 @@ expect "concurrencia" state working
 expect "concurrencia" detail Read
 
 # --- statusline ---
-LIMITS="$TOUCHBAR_ADDON_HOME/limits.json"
-USAGE="$TOUCHBAR_ADDON_HOME/usage/s1.json"
+LIMITS="$TOKENNOTCH_HOME/limits.json"
+USAGE="$TOKENNOTCH_HOME/usage/s1.json"
 LATER=$(($(date +%s) + 3600))
 
 # `alarm` evita que la prueba se cuelgue si el binario abriera la app.
@@ -112,7 +112,7 @@ json "$USAGE" contextTokens "<nada>" "sin contexto"
 
 status "stdin vacío" "" ""
 status "stdin corrupto" "{no es json" ""
-printf '{"session_id":"s1",%s}' "$context" | TOUCHBAR_ADDON_HOME="$WORK/archivo" bounded "$BIN" statusline >/dev/null 2>"$WORK/err" || fail "carpeta imposible: código distinto de 0"
+printf '{"session_id":"s1",%s}' "$context" | TOKENNOTCH_HOME="$WORK/archivo" bounded "$BIN" statusline >/dev/null 2>"$WORK/err" || fail "carpeta imposible: código distinto de 0"
 [ ! -s "$WORK/err" ] || fail "carpeta imposible: escribió en stderr"
 
 for i in $(seq 35 74); do
@@ -133,7 +133,7 @@ echo "statusline: ${average} ms de media"
 [ "$average" -lt 50 ] || echo "AVISO  statusline tarda más de 50 ms"
 
 # Con una línea de estado previa se muestra la suya y las cifras se siguen guardando.
-PREVIOUS="$TOUCHBAR_ADDON_HOME/statusline-previa.json"
+PREVIOUS="$TOKENNOTCH_HOME/statusline-previa.json"
 printf '%s' '{"type":"command","command":"printf \"eco: \"; cat"}' > "$PREVIOUS"
 rm -f "$USAGE"
 sent="{\"session_id\":\"s1\",$context}"

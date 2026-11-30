@@ -1,5 +1,5 @@
 import Foundation
-import TouchbarAddonCore
+import TokenNotchCore
 
 private let now = Date(timeIntervalSince1970: 2_000_000)
 private let utc = TimeZone(secondsFromGMT: 0)!

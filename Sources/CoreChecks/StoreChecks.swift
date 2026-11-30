@@ -1,9 +1,9 @@
 import Foundation
-import TouchbarAddonCore
+import TokenNotchCore
 
 private func withTemporaryPaths(_ body: (Paths, SessionFiles) throws -> Void) throws {
     let root = FileManager.default.temporaryDirectory
-        .appendingPathComponent("tbaddon-checks-\(UUID().uuidString)", isDirectory: true)
+        .appendingPathComponent("tokennotch-checks-\(UUID().uuidString)", isDirectory: true)
     defer { try? FileManager.default.removeItem(at: root) }
     let paths = Paths(root: root.appendingPathComponent("home", isDirectory: true))
     try body(paths, SessionFiles(paths: paths))
@@ -14,11 +14,11 @@ private func event(_ name: String, id: String = "s1") -> HookEvent {
 }
 
 func storeChecks() {
-    check("Paths usa ~/.touchbar-addon y permite cambiarlo por entorno") {
+    check("Paths usa ~/.tokennotch y permite cambiarlo por entorno") {
         let home = URL(fileURLWithPath: "/Users/x")
-        expectEqual(Paths(variables: [:], home: home).root.path, "/Users/x/.touchbar-addon")
-        expectEqual(Paths(variables: ["TOUCHBAR_ADDON_HOME": "/tmp/otro"], home: home).root.path, "/tmp/otro")
-        expectEqual(Paths(variables: ["TOUCHBAR_ADDON_HOME": ""], home: home).root.path, "/Users/x/.touchbar-addon")
+        expectEqual(Paths(variables: [:], home: home).root.path, "/Users/x/.tokennotch")
+        expectEqual(Paths(variables: ["TOKENNOTCH_HOME": "/tmp/otro"], home: home).root.path, "/tmp/otro")
+        expectEqual(Paths(variables: ["TOKENNOTCH_HOME": ""], home: home).root.path, "/Users/x/.tokennotch")
     }
 
     check("apply crea, actualiza y borra el archivo de la sesión") {

@@ -1,5 +1,5 @@
 import Foundation
-import TouchbarAddonCore
+import TokenNotchCore
 
 private let now = Date(timeIntervalSince1970: 2_000_000) // sábado 1970-01-24 03:33:20 UTC
 private let utc = TimeZone(secondsFromGMT: 0)!
@@ -150,6 +150,7 @@ func menuChecks() {
         try Data(#"{"type":"command","command":"~/mi-linea.sh","padding":2}"#.utf8).write(to: file)
         expectEqual(PreviousStatusline.command(at: file), "~/mi-linea.sh")
         for bad in ["{roto", #"{"type":"command"}"#, #"{"command":"  "}"#,
+                    #"{"command":"\"$HOME/Applications/tokenNotch.app/Contents/MacOS/tokenNotch\" statusline"}"#,
                     #"{"command":"\"$HOME/Applications/TouchbarAddon.app/Contents/MacOS/TouchbarAddon\" statusline"}"#] {
             try Data(bad.utf8).write(to: file)
             expectEqual(PreviousStatusline.command(at: file), nil)

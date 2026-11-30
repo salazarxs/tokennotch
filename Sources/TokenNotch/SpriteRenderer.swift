@@ -1,5 +1,5 @@
 import AppKit
-import TouchbarAddonCore
+import TokenNotchCore
 
 /// Convierte las grillas del personaje en imágenes nítidas.
 enum SpriteRenderer {

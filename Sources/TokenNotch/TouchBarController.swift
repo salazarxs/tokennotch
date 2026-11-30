@@ -1,12 +1,12 @@
 import AppKit
-import TouchbarAddonCore
+import TokenNotchCore
 
 /// El botón fijo de la Control Strip y la barra de la sesión elegida.
 final class TouchBarController: NSObject, NSTouchBarDelegate {
-    private static let trayIdentifier = NSTouchBarItem.Identifier("local.touchbar-addon.tray")
-    private static let closeIdentifier = NSTouchBarItem.Identifier("local.touchbar-addon.close")
-    private static let contentIdentifier = NSTouchBarItem.Identifier("local.touchbar-addon.content")
-    private static let clearIdentifier = NSTouchBarItem.Identifier("local.touchbar-addon.clear")
+    private static let trayIdentifier = NSTouchBarItem.Identifier("local.tokennotch.tray")
+    private static let closeIdentifier = NSTouchBarItem.Identifier("local.tokennotch.close")
+    private static let contentIdentifier = NSTouchBarItem.Identifier("local.tokennotch.content")
+    private static let clearIdentifier = NSTouchBarItem.Identifier("local.tokennotch.clear")
     /// Cada cuánto se revisan cifras que envejecen o vencen sin que cambie ningún archivo.
     private static let agingInterval: TimeInterval = 15
 

@@ -2,7 +2,7 @@
 # Prueba de scripts/claude-settings.py sobre archivos temporales (no toca ~/.claude).
 set -uo pipefail
 cd "$(dirname "$0")/.."
-WORK="$(mktemp -d "${TMPDIR:-/tmp}/tbaddon-settings.XXXXXX")"
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/tokennotch-settings.XXXXXX")"
 trap 'rm -rf "${WORK:?}"' EXIT
 failures=0
 fail() { echo "FAIL  $1"; failures=$((failures + 1)); }
@@ -12,7 +12,7 @@ backups() { find "$WORK" -name "$1.bak-*" | wc -l | tr -d ' '; }
 value() { python3 -I -c 'import json,sys; d=json.load(open(sys.argv[1])); print(eval(sys.argv[2], {"d": d}))' "$@"; }
 same() { [ "$(value "$1" 'd')" = "$(value "$2" 'd')" ]; }
 EVENTS='SessionStart,UserPromptSubmit,PreToolUse,PermissionRequest,PostToolUse,PostToolUseFailure,Notification,Stop,StopFailure,SessionEnd'
-count_all() { value "$1" "sorted(sum('TouchbarAddon.app' in h['command'] for g in v for h in g['hooks']) for v in d['hooks'].values())"; }
+count_all() { value "$1" "sorted(sum('tokenNotch.app' in h['command'] for g in v for h in g['hooks']) for v in d['hooks'].values())"; }
 
 # --- hooks ---
 H="$WORK/hooks.json"
@@ -22,7 +22,7 @@ run hooks-add "$H" >/dev/null || fail "hooks sin archivo: add"
 [ "$(value "$H" '",".join(e for e,v in d["hooks"].items() if v[0].get("matcher")=="*")')" = "PreToolUse,PermissionRequest,PostToolUse,PostToolUseFailure" ] || fail "hooks: matcher"
 [ "$(value "$H" '{(h["type"], h["timeout"]) for v in d["hooks"].values() for g in v for h in g["hooks"]}')" = "{('command', 5)}" ] || fail "hooks: tipo y tiempo"
 command="$(value "$H" 'd["hooks"]["Stop"][0]["hooks"][0]["command"]')"
-[ "$command" = 'B="$HOME/Applications/TouchbarAddon.app/Contents/MacOS/TouchbarAddon"; [ -x "$B" ] && "$B" hook; exit 0' ] || fail "hooks: comando"
+[ "$command" = 'B="$HOME/Applications/tokenNotch.app/Contents/MacOS/tokenNotch"; [ -x "$B" ] && "$B" hook; exit 0' ] || fail "hooks: comando"
 out="$(HOME="$WORK/sin-app" /bin/sh -c "$command" 2>&1)" && [ -z "$out" ] || fail "hook sin app: '$out'"
 [ "$(run hooks-state "$H")" = "completos" ] || fail "tras add: estado de hooks"
 
@@ -45,7 +45,7 @@ python3 -I - "$H" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1]))
 del d["hooks"]["SessionEnd"]                                          # falta un evento
-d["hooks"]["Notification"][0]["hooks"][0]["command"] = '"$HOME/Applications/TouchbarAddon.app/Contents/MacOS/TouchbarAddon" viejo'
+d["hooks"]["Notification"][0]["hooks"][0]["command"] = '"$HOME/Applications/tokenNotch.app/Contents/MacOS/tokenNotch" viejo'
 d["hooks"]["Stop"][1]["hooks"].append({"type": "command", "command": "compartido"})  # grupo mixto
 json.dump(d, open(sys.argv[1], "w"))
 PY
@@ -77,7 +77,7 @@ run statusline-add "$S" "$P" >/dev/null || fail "add: código"
 [ "$(backups settings.json)" = "1" ] || fail "add: falta el respaldo"
 cmp -s "$(find "$WORK" -name 'settings.json.bak-*' | head -1)" "$WORK/original" || fail "add: respaldo distinto del original"
 command="$(value "$S" 'd["statusLine"]["command"]')"
-[[ "$command" == *TouchbarAddon*'"$B" statusline; exit 0' ]] || fail "add: comando"
+[[ "$command" == *tokenNotch*'"$B" statusline; exit 0' ]] || fail "add: comando"
 out="$(HOME="$WORK/sin-app" /bin/sh -c "$command" 2>&1)" && [ -z "$out" ] || fail "comando sin app: '$out'"
 cp "$S" "$WORK/antes"
 run statusline-add "$S" "$P" >/dev/null || fail "repetir add: código"
@@ -119,6 +119,26 @@ echo '{}' > "$WORK/real.json"; ln -s "$WORK/real.json" "$WORK/enlace.json"
 run statusline-add "$WORK/enlace.json" "$P" >/dev/null || fail "enlace: add"
 [ -L "$WORK/enlace.json" ] || fail "enlace: dejó de ser un enlace"
 [ "$(run statusline-state "$WORK/real.json")" = "nuestra" ] || fail "enlace: no escribió en el destino"
+
+# --- nombre anterior (TouchbarAddon): sus entradas son propias y se reemplazan ---
+O="$WORK/anterior.json"; OP="$WORK/home/anterior-previa.json"
+echo '{"statusLine":{"type":"command","command":"mi-linea","padding":2},"hooks":{"Stop":[{"hooks":[{"type":"command","command":"mi-sonido"}]}]}}' > "$O"
+run hooks-add "$O" >/dev/null; run statusline-chain "$O" "$OP" >/dev/null
+sed -i '' 's/tokenNotch/TouchbarAddon/g' "$O"; cp "$O" "$WORK/anterior.copia"; cp "$OP" "$WORK/anterior-previa.copia"
+[ "$(run hooks-state "$O")" = "anteriores" ] || fail "anterior: estado de hooks"
+[ "$(run statusline-state "$O")" = "nuestra" ] || fail "anterior: estado de la línea"
+run hooks-add "$O" >/dev/null || fail "anterior: hooks-add"
+run statusline-add "$O" "$OP" >/dev/null || fail "anterior: statusline-add"
+grep -q 'TouchbarAddon' "$O" && fail "anterior: quedaron entradas con el nombre viejo"
+[ "$(count_all "$O")" = "[1, 1, 1, 1, 1, 1, 1, 1, 1, 1]" ] || fail "anterior: uno por evento, obtuve $(count_all "$O")"
+[ "$(run hooks-state "$O")" = "completos" ] || fail "anterior: estado tras actualizar"
+[ "$(value "$O" '"tokenNotch" in d["statusLine"]["command"] and d["statusLine"]["padding"] == 2')" = "True" ] || fail "anterior: línea sin actualizar"
+cmp -s "$OP" "$WORK/anterior-previa.copia" || fail "anterior: perdió la línea previa"
+cp "$WORK/anterior.copia" "$O"
+run hooks-remove "$O" >/dev/null || fail "anterior: hooks-remove"
+run statusline-remove "$O" "$OP" >/dev/null || fail "anterior: statusline-remove"
+grep -q 'TouchbarAddon' "$O" && fail "anterior: remove dejó entradas viejas"
+[ "$(value "$O" '[d["statusLine"]["command"], d["hooks"]["Stop"][0]["hooks"][0]["command"]]')" = "['mi-linea', 'mi-sonido']" ] || fail "anterior: remove no dejó lo ajeno"
 
 [ $failures -eq 0 ] && echo "settings-test OK" || echo "settings-test: $failures fallos"
 exit $((failures > 0))

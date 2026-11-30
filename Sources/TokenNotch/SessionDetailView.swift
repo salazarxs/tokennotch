@@ -1,5 +1,5 @@
 import AppKit
-import TouchbarAddonCore
+import TokenNotchCore
 
 /// La fila de la sesión elegida: selector, actividad animada y cifras de uso.
 final class SessionDetailView: NSStackView {

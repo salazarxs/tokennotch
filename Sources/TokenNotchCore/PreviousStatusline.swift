@@ -8,11 +8,16 @@ public enum PreviousStatusline {
               let object = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
               let command = object["command"] as? String,
               !command.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
-              // Llamarse a sí misma no terminaría nunca.
-              !command.contains("TouchbarAddon.app/Contents/MacOS/TouchbarAddon")
+              // Llamarse a sí misma (también con su nombre anterior) no terminaría nunca.
+              !ownBinaries.contains(where: command.contains)
         else { return nil }
         return command
     }
+
+    private static let ownBinaries = [
+        "tokenNotch.app/Contents/MacOS/tokenNotch",
+        "TouchbarAddon.app/Contents/MacOS/TouchbarAddon",
+    ]
 
     /// Su salida si terminó bien dentro del plazo; si no, `nil`.
     public static func run(_ command: String, input: Data, timeout: TimeInterval) -> Data? {

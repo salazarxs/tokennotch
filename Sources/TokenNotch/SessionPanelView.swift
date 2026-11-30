@@ -1,5 +1,5 @@
 import AppKit
-import TouchbarAddonCore
+import TokenNotchCore
 
 /// El panel que se abre desde la barra de menú: sesiones, límites y acciones.
 final class SessionPanelView: NSView {

@@ -1,7 +1,7 @@
 import Foundation
-import TouchbarAddonCore
+import TokenNotchCore
 
-/// `TouchbarAddon statusline`: lo ejecuta Claude Code para dibujar su línea de estado.
+/// `tokenNotch statusline`: lo ejecuta Claude Code para dibujar su línea de estado.
 /// Guarda las cifras para la app, imprime una línea corta y nunca falla.
 /// Si la persona tenía otra línea de estado y aceptó envolverla, se muestra la suya.
 enum StatuslineCommand {

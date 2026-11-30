@@ -1,4 +1,4 @@
-# TouchbarAddon
+# tokenNotch
 
 Tus sesiones de [Claude Code](https://claude.com/claude-code) en la barra de menú de macOS
 (y en la Touch Bar, si tu Mac la tiene):
@@ -37,6 +37,9 @@ antes de tocar** `~/.claude/settings.json` (siempre guarda un respaldo):
 `scripts/install.sh --si` acepta todo. Para actualizar, vuelve a ejecutar el instalador.
 Si usas `CLAUDE_CONFIG_DIR`, el instalador lo respeta.
 
+Antes se llamaba TouchbarAddon: el instalador reemplaza esa versión, conserva tu configuración
+y actualiza sus hooks y su línea de estado sin volver a preguntar.
+
 ## Usar
 
 **Barra de menú:** el personaje y un porcentaje (por defecto, el del límite de 5 horas).
@@ -44,14 +47,14 @@ Un `⚠` indica que otra sesión te espera. Al hacer clic se abre el panel:
 
 - clic en una sesión: va a su terminal;
 - 📌: el botón de la barra muestra esa sesión en vez de la más urgente;
-- **Limpiar terminadas** y **Salir**. Para volver a abrirla: `~/Applications/TouchbarAddon.app`.
+- **Limpiar terminadas** y **Salir**. Para volver a abrirla: `~/Applications/tokenNotch.app`.
 
 **Touch Bar:** toca el personaje de la Control Strip para abrir la barra; toca el nombre para
 cambiar de sesión y la actividad para ir a su terminal.
 
 ## Configurar
 
-Opcional, en `~/.touchbar-addon/config.json`:
+Opcional, en `~/.tokennotch/config.json`:
 
 ```json
 {
@@ -78,13 +81,13 @@ Opcional, en `~/.touchbar-addon/config.json`:
 | `hideIdleAfterMinutes` | oculta sesiones sin actividad; `0` no oculta ninguna |
 
 `menuBar` y `touchBar` se aplican al reiniciar la app:
-`launchctl kickstart -k gui/$(id -u)/local.touchbar-addon`.
+`launchctl kickstart -k gui/$(id -u)/local.tokennotch`.
 
 ## Qué lee y qué guarda
 
 Todo queda en tu Mac; la app no usa la red ni tus credenciales.
 
-- Los hooks guardan en `~/.touchbar-addon/` el estado de cada sesión, la carpeta del proyecto,
+- Los hooks guardan en `~/.tokennotch/` el estado de cada sesión, la carpeta del proyecto,
   el aviso que muestra Claude Code cuando te espera y un resumen de 40 caracteres de la
   herramienta en curso. **Ese resumen puede incluir parte de un comando**, también algo sensible;
   la carpeta solo la puede leer tu usuario.
@@ -98,7 +101,20 @@ scripts/install.sh --uninstall
 ```
 
 Quita la app, sus hooks y su línea de estado (restaura la tuya si la había envuelto).
-Los datos quedan en `~/.touchbar-addon/`; puedes borrar esa carpeta.
+Los datos quedan en `~/.tokennotch/`; puedes borrar esa carpeta.
+
+## Claude Desktop
+
+Sin probar; esto es lo que cabe esperar según la documentación de Claude Code.
+
+| Dónde | ¿Aparece? |
+|---|---|
+| Chats normales | No: no tienen hooks ni línea de estado |
+| Pestaña Code, sesión local | Sí, la sesión y lo que hace; el contexto probablemente como `—` |
+| Pestaña Code, sesión en la nube o por SSH | No: los hooks corren fuera de tu Mac |
+
+Los límites de uso solo se actualizan desde una sesión de terminal. El clic en una sesión de
+Desktop, como mucho, trae Claude Desktop al frente; no abre esa sesión.
 
 ## Límites conocidos
 
@@ -107,7 +123,7 @@ Los datos quedan en `~/.touchbar-addon/`; puedes borrar esa carpeta.
 - En pantallas con muesca y muchos íconos, macOS puede esconder el de la app.
 - Después de aprobar un permiso, la sesión sigue como "te espera" hasta que termina la herramienta.
 - Una sesión cuya terminal se cierra de golpe puede seguir como "trabajando" hasta que vence.
-- No está comprobado qué datos entregan las sesiones de VS Code o de la app de escritorio.
+- No está comprobado qué datos entregan las sesiones de VS Code ni las de Claude Desktop.
 - La detección de Touch Bar usa una lista de modelos.
 - La Touch Bar se maneja con funciones privadas de macOS, que Apple podría cambiar.
 

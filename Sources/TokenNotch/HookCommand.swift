@@ -1,7 +1,7 @@
 import Foundation
-import TouchbarAddonCore
+import TokenNotchCore
 
-/// `TouchbarAddon hook`: lo ejecuta Claude Code en cada evento.
+/// `tokenNotch hook`: lo ejecuta Claude Code en cada evento.
 /// No escribe nada en stdout (entraría al contexto de Claude) y nunca falla.
 enum HookCommand {
     static func run() {

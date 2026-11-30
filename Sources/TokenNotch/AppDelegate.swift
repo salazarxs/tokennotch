@@ -1,5 +1,5 @@
 import AppKit
-import TouchbarAddonCore
+import TokenNotchCore
 
 /// Muestra la app en la barra de menú y, en los Mac que la tienen, en la Touch Bar.
 final class AppDelegate: NSObject, NSApplicationDelegate {
@@ -10,7 +10,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Abrir la app a mano con ella ya en marcha no debe duplicar los íconos.
         if isAlreadyRunning {
-            NSLog("TouchbarAddon: ya está en marcha")
+            NSLog("tokenNotch: ya está en marcha")
             exit(0)
         }
         let config = Config.load(from: Paths.current.config) ?? Config()

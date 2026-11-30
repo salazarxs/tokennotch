@@ -1,5 +1,5 @@
 import Foundation
-import TouchbarAddonCore
+import TokenNotchCore
 
 private let now = Date(timeIntervalSince1970: 2_000_000)
 private let later = now.addingTimeInterval(3600)
@@ -19,7 +19,7 @@ private func payload(_ id: String = "s1", five: Double? = 34) -> String {
 
 private func withUsage(_ body: (Paths, UsageFiles) throws -> Void) throws {
     let root = FileManager.default.temporaryDirectory
-        .appendingPathComponent("tbaddon-usage-\(UUID().uuidString)", isDirectory: true)
+        .appendingPathComponent("tokennotch-usage-\(UUID().uuidString)", isDirectory: true)
     defer { try? FileManager.default.removeItem(at: root) }
     let paths = Paths(root: root.appendingPathComponent("home", isDirectory: true))
     try body(paths, UsageFiles(paths: paths))

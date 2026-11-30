@@ -1,12 +1,12 @@
 #!/bin/bash
-# Genera build/TouchbarAddon.app firmada ad-hoc.
+# Genera build/tokenNotch.app firmada ad-hoc.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 scripts/build.sh app
-APP=build/TouchbarAddon.app
+APP=build/tokenNotch.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
-cp build/TouchbarAddon "$APP/Contents/MacOS/TouchbarAddon"
+cp build/tokenNotch "$APP/Contents/MacOS/tokenNotch"
 codesign --force --sign - "$APP"
 echo "creada $APP"
