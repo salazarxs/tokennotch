@@ -1,60 +1,145 @@
 # tokenNotch
 
-Tus sesiones de [Claude Code](https://claude.com/claude-code) en la barra de menú de macOS
-(y en la Touch Bar, si tu Mac la tiene):
+**Mira qué hacen tus sesiones de [Claude Code](https://claude.com/claude-code) y cuánto llevas
+de tus límites de uso, desde la barra de menú de macOS (y la Touch Bar, si tu Mac la tiene).**
 
-- un personaje pixel-art que camina, cocina, te avisa cuando Claude espera y duerme cuando no hace nada;
-- qué está haciendo cada sesión y cuánto contexto lleva;
-- el uso del límite de 5 horas y del semanal;
-- un clic para volver a la terminal de la sesión.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/img/panel-oscuro.png">
+    <img src="docs/img/panel-claro.png" width="360"
+         alt="Panel de tokenNotch: tres sesiones con su actividad y contexto, y las barras de uso de la sesión y de la semana">
+  </picture>
+</p>
+
+<p align="center">
+  <img src="docs/img/barra-de-menu.png" width="82" alt="Botón en la barra de menú: el personaje y 46% en naranja">
+</p>
+
+<p align="center">
+  <img src="docs/img/touch-bar.png" width="100%"
+       alt="Touch Bar: la sesión api-pagos pide permiso; a la derecha, su contexto y los límites de uso">
+</p>
+
+<sub>Imágenes generadas con datos de ejemplo.</sub>
+
+[Instalación](#instalación) · [Uso](#uso) · [Configuración](#configuración) ·
+[Privacidad](#qué-lee-y-qué-guarda) · [Problemas frecuentes](#problemas-frecuentes)
 
 Proyecto personal, sin relación oficial con Anthropic.
+
+## Para qué sirve
+
+Con varias sesiones de Claude Code abiertas, es fácil no darse cuenta de que una lleva rato
+esperando tu permiso, o llegar al límite de uso sin haberlo visto venir. tokenNotch deja esa
+información siempre a la vista:
+
+- **Quién te necesita:** avisa cuando una sesión espera un permiso, una respuesta o que revises un plan.
+- **Qué está haciendo cada una:** la herramienta en curso y cuánto tiempo lleva.
+- **Cuánto contexto usa** cada sesión.
+- **Cuánto llevas** del límite de 5 horas y del semanal, y cuándo se reinician.
+- **Volver con un clic** a la app donde corre la sesión.
+
+## El personaje
+
+Un bicho pixel-art cuenta el estado de un vistazo:
+
+| Lo que hace | Texto que lo acompaña | Qué significa |
+|---|---|---|
+| Revuelve una sartén | `Cocinando… 45s` | Claude está pensando (el verbo va cambiando) |
+| Camina | `Destilando… 1m12s · Bash: npm test` | Está usando una herramienta |
+| Levanta la mano, con un `!` | `Te pide permiso: Edit`, `Te hace una pregunta` o `Revisa el plan` | Te está esperando |
+| Salta y se queda quieto | `Listo` | Terminó |
+| Duerme (`z z`) | `Inactiva` | Sin nada en curso |
 
 ## Requisitos
 
 - macOS 13 (Ventura) o posterior.
-- Las herramientas de Apple para compilar: `xcode-select --install`.
 - Claude Code.
-- Los límites de uso solo llegan a cuentas Pro, Max o Ultra.
+- Las herramientas de Apple para compilar (no hace falta Xcode completo):
+  `xcode-select --install`.
+- Para ver los límites de uso, una cuenta Pro, Max o Ultra. Sin ella funciona todo lo demás y
+  el botón muestra el porcentaje de contexto.
 
-## Instalar
+La Touch Bar es opcional: en un Mac sin ella, la app vive en la barra de menú.
 
-Descarga o clona esta carpeta y, dentro de ella:
+## Instalación
 
 ```bash
+git clone https://github.com/salazarxs/tokennotch.git
+cd tokennotch
 scripts/install.sh
 ```
 
-Compila en tu Mac, copia la app a `~/Applications`, la arranca al iniciar sesión y **te pregunta
-antes de tocar** `~/.claude/settings.json` (siempre guarda un respaldo):
+El instalador:
+
+1. compila la app en tu Mac (no se descarga ningún ejecutable, así que macOS no la bloquea);
+2. la copia a `~/Applications/tokenNotch.app` y hace que arranque al iniciar sesión;
+3. **te pregunta antes de tocar** `~/.claude/settings.json`, y guarda un respaldo antes de
+   cada cambio.
+
+Responde `s` para aceptar; con cualquier otra respuesta se entiende que no.
 
 | Pregunta | Para qué sirve | Si dices que no |
 |---|---|---|
 | Hooks | ver las sesiones y qué hacen | no aparece ninguna sesión |
-| Línea de estado | tokens y límites de uso | se ven como `—` |
-| Envolver tu línea de estado (si ya tienes una) | conservar la tuya y sumar la de la app | la tuya queda igual y no hay tokens ni límites |
+| Línea de estado | contexto y límites de uso | se ven como `—` |
+| Envolver tu línea de estado (si ya tienes una) | conservar la tuya y sumar la de la app | la tuya queda igual y no hay contexto ni límites |
 
-`scripts/install.sh --si` acepta todo. Para actualizar, vuelve a ejecutar el instalador.
-Si usas `CLAUDE_CONFIG_DIR`, el instalador lo respeta.
+Si no tenías línea de estado y aceptas, verás una nueva dentro de Claude Code, del estilo
+`ctx 62% · 5h 34% · sem 12%`.
 
-Antes se llamaba TouchbarAddon: el instalador reemplaza esa versión, conserva tu configuración
-y actualiza sus hooks y su línea de estado sin volver a preguntar.
+Para aceptar todo sin preguntas: `scripts/install.sh --si`. También puedes decidir cada cosa
+con `--hooks`, `--statusline` y `--envolver` (o `--no-hooks`, `--no-statusline` y
+`--no-envolver`). Si usas `CLAUDE_CONFIG_DIR`, el instalador lo respeta.
 
-## Usar
+**La primera vez:** busca el personaje en la barra de menú. Las sesiones que ya tenías abiertas
+aparecen con su siguiente actividad, y las cifras de uso llegan cuando Claude responde.
 
-**Barra de menú:** el personaje y un porcentaje (por defecto, el del límite de 5 horas).
-Un `⚠` indica que otra sesión te espera. Al hacer clic se abre el panel:
+### Actualizar
 
-- clic en una sesión: va a su terminal;
-- 📌: el botón de la barra muestra esa sesión en vez de la más urgente;
-- **Limpiar terminadas** y **Salir**. Para volver a abrirla: `~/Applications/tokenNotch.app`.
+Dentro de la carpeta del proyecto:
 
-**Touch Bar:** toca el personaje de la Control Strip para abrir la barra; toca el nombre para
-cambiar de sesión y la actividad para ir a su terminal.
+```bash
+git pull
+scripts/install.sh
+```
 
-## Configurar
+Si tenías la versión anterior, llamada TouchbarAddon, el instalador la reemplaza y conserva tu
+configuración.
 
-Opcional, en `~/.tokennotch/config.json`:
+## Uso
+
+### Barra de menú
+
+El botón muestra el personaje y un porcentaje (por defecto, el del límite de 5 horas).
+Refleja la sesión más urgente:
+
+- **texto naranja:** esa sesión te está esperando;
+- **`⚠`:** te espera otra sesión;
+- **texto gris:** la cifra tiene más de 15 minutos.
+
+Al hacer clic se abre el panel:
+
+- **clic en una sesión:** trae al frente la app donde corre (Terminal, iTerm2, Warp, Ghostty,
+  VS Code…); no elige la ventana ni la pestaña;
+- **📌:** el botón de la barra muestra esa sesión en vez de la más urgente;
+- **Limpiar terminadas:** quita de la lista las sesiones listas o inactivas;
+- **Salir:** cierra la app hasta que la abras otra vez
+  (`open ~/Applications/tokenNotch.app`) o vuelvas a iniciar sesión.
+
+En los límites, `↻` indica cuándo se reinician.
+
+### Touch Bar
+
+- Toca el personaje de la Control Strip para abrir la barra.
+- Toca el **nombre** para cambiar de sesión.
+- Toca la **actividad** para ir a la app donde corre.
+- **✕** cierra la barra y la **papelera** limpia las sesiones terminadas.
+
+## Configuración
+
+No hace falta configurar nada. Si quieres cambiar algo, crea `~/.tokennotch/config.json`; estos
+son los valores por defecto:
 
 ```json
 {
@@ -71,17 +156,36 @@ Opcional, en `~/.tokennotch/config.json`:
 
 | Clave | Qué hace |
 |---|---|
-| `trayMetric` | porcentaje del botón: `"5h"` o `"context"` |
+| `trayMetric` | porcentaje del botón: `"5h"` (límite de 5 horas) o `"context"` (contexto) |
 | `animate` | `false` deja el personaje quieto |
 | `showToolName` | `false` oculta herramientas y comandos |
 | `menuBar` | `false` quita el ícono de la barra de menú (solo si hay Touch Bar) |
-| `touchBar` | `true` o `false` fuerza la Touch Bar; sin valor, se detecta por el modelo |
-| `terminalApp` | app a la que ir al elegir una sesión; sin valor, se detecta |
-| `autoExpandOnAttention` | abre la barra de la Touch Bar cuando Claude espera |
-| `hideIdleAfterMinutes` | oculta sesiones sin actividad; `0` no oculta ninguna |
+| `touchBar` | `true` o `false` fuerza la Touch Bar; con `null`, se detecta por el modelo |
+| `terminalApp` | nombre o identificador de la app a la que ir al elegir una sesión; con `null`, se detecta |
+| `autoExpandOnAttention` | abre la barra de la Touch Bar cuando Claude espera (mientras está abierta no hay tecla Esc) |
+| `hideIdleAfterMinutes` | oculta las sesiones sin actividad en ese tiempo; `0` no oculta ninguna |
 
-`menuBar` y `touchBar` se aplican al reiniciar la app:
-`launchctl kickstart -k gui/$(id -u)/local.tokennotch`.
+Los cambios se aplican solos, salvo `menuBar` y `touchBar`, que necesitan reiniciar la app:
+
+```bash
+launchctl kickstart -k gui/$(id -u)/local.tokennotch
+```
+
+## Cómo funciona
+
+tokenNotch no consulta ninguna API: Claude Code le entrega los datos con dos mecanismos
+propios, los hooks y la línea de estado. Por eso el instalador pide cambiar `settings.json`.
+
+```mermaid
+flowchart LR
+    CC["Claude Code"] -->|"hooks"| H["tokenNotch hook"]
+    CC -->|"línea de estado"| S["tokenNotch statusline"]
+    H -->|"estado y actividad"| D[("~/.tokennotch")]
+    S -->|"contexto y límites"| D
+    D --> A["App tokenNotch"]
+    A --> M["Barra de menú"]
+    A --> T["Touch Bar"]
+```
 
 ## Qué lee y qué guarda
 
@@ -94,7 +198,36 @@ Todo queda en tu Mac; la app no usa la red ni tus credenciales.
 - La línea de estado guarda el contexto de cada sesión y los límites de uso.
 - No guarda lo que escribes ni lo que responde Claude, y no lee el historial de tus sesiones.
 
+## Problemas frecuentes
+
+**No veo el ícono.** En pantallas con muesca o con muchos íconos, macOS puede esconderlo.
+Comprueba que la app está en marcha y revisa su registro:
+
+```bash
+launchctl print gui/$(id -u)/local.tokennotch | grep state
+cat ~/.tokennotch/app.log
+```
+
+**No aparece ninguna sesión.** Ejecuta `scripts/install.sh --hooks` y haz algo en una sesión de
+Claude Code. Si sigue sin aparecer, ciérrala y ábrela otra vez.
+
+**El contexto o los límites se ven como `—`.**
+
+- Ejecuta `scripts/install.sh --statusline` (o `--envolver` si ya tenías una línea de estado).
+- Las cifras llegan cuando Claude responde; en una carpeta nueva, primero hay que aceptar la
+  confianza que pide Claude Code. Las ejecuciones con `claude -p` no las envían.
+- Los límites solo existen en cuentas Pro, Max o Ultra, y desaparecen cuando se reinicia su
+  periodo, hasta que llega un dato nuevo.
+
+**La app se quedó rara.** Reiníciala:
+
+```bash
+launchctl kickstart -k gui/$(id -u)/local.tokennotch
+```
+
 ## Desinstalar
+
+Dentro de la carpeta del proyecto:
 
 ```bash
 scripts/install.sh --uninstall
@@ -118,21 +251,41 @@ Desktop, como mucho, trae Claude Desktop al frente; no abre esa sesión.
 
 ## Límites conocidos
 
-- Probada solo en un MacBook Pro Intel con Touch Bar y macOS 13. En chips Apple, versiones
-  más nuevas de macOS, Mac sin Touch Bar y pantallas con muesca falta comprobarla.
-- En pantallas con muesca y muchos íconos, macOS puede esconder el de la app.
+- Probada solo en un MacBook Pro Intel con Touch Bar y macOS 13. Compila para chips Apple, pero
+  falta probarla en ellos, en versiones más nuevas de macOS, en Mac sin Touch Bar y en
+  pantallas con muesca.
 - Después de aprobar un permiso, la sesión sigue como "te espera" hasta que termina la herramienta.
 - Una sesión cuya terminal se cierra de golpe puede seguir como "trabajando" hasta que vence.
 - No está comprobado qué datos entregan las sesiones de VS Code ni las de Claude Desktop.
 - La detección de Touch Bar usa una lista de modelos.
 - La Touch Bar se maneja con funciones privadas de macOS, que Apple podría cambiar.
+- La interfaz está solo en español.
 
 ## Desarrollo
 
+Swift y AppKit, sin dependencias externas.
+
+| Carpeta | Contenido |
+|---|---|
+| `Sources/TokenNotchCore` | la lógica, sin interfaz: sesiones, uso, textos y personaje |
+| `Sources/CoreChecks` | las pruebas de esa lógica |
+| `Sources/TokenNotch` | la app (barra de menú y Touch Bar) y los subcomandos `hook` y `statusline` |
+| `scripts` | compilación, instalación y pruebas |
+| `docs/superpowers/specs` | los documentos de diseño |
+
 ```bash
 scripts/build.sh test      # pruebas del núcleo
-scripts/build.sh app       # compila la app
+scripts/build.sh app       # compila el binario en build/tokenNotch
+scripts/bundle.sh          # genera build/tokenNotch.app
 scripts/hook-test.sh       # hooks y línea de estado (tras `build.sh app`)
 scripts/settings-test.sh   # cambios en settings.json, sobre archivos temporales
 scripts/install-test.sh    # instalador, en una carpeta personal falsa
 ```
+
+Se compila directamente con `swiftc` porque Swift Package Manager falla con solo las Command
+Line Tools 14.3. Para probar sin tocar tus datos, define `TOKENNOTCH_HOME` con otra carpeta
+al ejecutar el binario.
+
+## Licencia
+
+[MIT](LICENSE).
