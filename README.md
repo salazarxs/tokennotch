@@ -3,6 +3,9 @@
 **Mira qué hacen tus sesiones de [Claude Code](https://claude.com/claude-code) y cuánto llevas
 de tus límites de uso, desde la barra de menú de macOS (y la Touch Bar, si tu Mac la tiene).**
 
+**También sirve para Claude Desktop:** muestra las sesiones locales de la pestaña Code, además de
+las de la terminal ([qué se ve y qué no](#claude-desktop)).
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/img/panel-oscuro.png">
@@ -22,8 +25,9 @@ de tus límites de uso, desde la barra de menú de macOS (y la Touch Bar, si tu 
 
 <sub>Imágenes generadas con datos de ejemplo.</sub>
 
-[Instalación](#instalación) · [Uso](#uso) · [Configuración](#configuración) ·
-[Privacidad](#qué-lee-y-qué-guarda) · [Problemas frecuentes](#problemas-frecuentes)
+[Instalación](#instalación) · [Uso](#uso) · [Claude Desktop](#claude-desktop) ·
+[Configuración](#configuración) · [Privacidad](#qué-lee-y-qué-guarda) ·
+[Problemas frecuentes](#problemas-frecuentes)
 
 Proyecto personal, sin relación oficial con Anthropic.
 
@@ -54,7 +58,7 @@ Un bicho pixel-art cuenta el estado de un vistazo:
 ## Requisitos
 
 - macOS 13 (Ventura) o posterior.
-- Claude Code.
+- Claude Code en la terminal, o la pestaña Code de Claude Desktop.
 - Las herramientas de Apple para compilar (no hace falta Xcode completo):
   `xcode-select --install`.
 - Para ver los límites de uso, una cuenta Pro, Max o Ultra. Sin ella funciona todo lo demás y
@@ -135,6 +139,26 @@ En los límites, `↻` indica cuándo se reinician.
 - Toca el **nombre** para cambiar de sesión.
 - Toca la **actividad** para ir a la app donde corre.
 - **✕** cierra la barra y la **papelera** limpia las sesiones terminadas.
+
+## Claude Desktop
+
+No hay que instalar nada aparte: según la documentación de Claude Code, las sesiones locales de
+la pestaña Code ejecutan los mismos hooks que la terminal. Usa el mismo instalador y acepta los
+hooks.
+
+| Dónde | ¿Aparece en tokenNotch? |
+|---|---|
+| Pestaña Code, sesión local | Sí: la sesión y lo que está haciendo |
+| Pestaña Code, sesión en la nube o por SSH | No: no usan la configuración de tu Mac |
+| Chats normales | No |
+
+- **Contexto y límites de uso:** llegan por la línea de estado, y la documentación no dice que
+  Desktop la ejecute. El contexto de esas sesiones probablemente se vea como `—`, y los límites
+  se actualizan desde las sesiones de terminal.
+- **Clic en una sesión:** como mucho trae Claude Desktop al frente; no abre esa sesión.
+
+> El soporte de Claude Desktop todavía no se ha probado en la práctica. Si algo no coincide con
+> lo anterior, abre un _issue_.
 
 ## Configuración
 
@@ -235,19 +259,6 @@ scripts/install.sh --uninstall
 
 Quita la app, sus hooks y su línea de estado (restaura la tuya si la había envuelto).
 Los datos quedan en `~/.tokennotch/`; puedes borrar esa carpeta.
-
-## Claude Desktop
-
-Sin probar; esto es lo que cabe esperar según la documentación de Claude Code.
-
-| Dónde | ¿Aparece? |
-|---|---|
-| Chats normales | No: no tienen hooks ni línea de estado |
-| Pestaña Code, sesión local | Sí, la sesión y lo que hace; el contexto probablemente como `—` |
-| Pestaña Code, sesión en la nube o por SSH | No: los hooks corren fuera de tu Mac |
-
-Los límites de uso solo se actualizan desde una sesión de terminal. El clic en una sesión de
-Desktop, como mucho, trae Claude Desktop al frente; no abre esa sesión.
 
 ## Límites conocidos
 
